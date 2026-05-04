@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'config.dart';
 
 void main() {
   runApp(const CoastalRadioApp());
@@ -29,6 +30,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final player = AudioPlayer();
   bool isPlaying = false;
+  bool isLoading = false;
 
   final String streamUrl = "https://radio.ifastekpanel.com:1645/stream";
 
@@ -39,15 +41,24 @@ class _HomeScreenState extends State<HomeScreen> {
         isPlaying = false;
       });
     } else {
+      setState(() {
+        isLoading = true;
+      });
+
       try {
         await player.setUrl(streamUrl);
-        player.play();
+        await player.play();
+
         setState(() {
           isPlaying = true;
         });
       } catch (e) {
-        print("Error: $e");
+        print("Stream error: $e");
       }
+
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
@@ -65,24 +76,33 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.radio, size: 120, color: Colors.blue),
+            Image.asset('assets/images/coastal_logo.png', width: 180),
             const SizedBox(height: 20),
-            const Text(
-              'Live Streaming',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            Text(
+              AppConfig.tagline,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              AppConfig.subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
             ),
             const SizedBox(height: 30),
-            ElevatedButton.icon(
-              onPressed: togglePlay,
-              icon: Icon(isPlaying ? Icons.stop : Icons.play_arrow),
-              label: Text(isPlaying ? 'Stop' : 'Play'),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 35,
-                  vertical: 15,
-                ),
-              ),
-            ),
+            isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton.icon(
+                    onPressed: togglePlay,
+                    icon: Icon(isPlaying ? Icons.stop : Icons.play_arrow),
+                    label: Text(isPlaying ? 'Stop' : 'Play'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 35,
+                        vertical: 15,
+                      ),
+                    ),
+                  ),
           ],
         ),
       ),
